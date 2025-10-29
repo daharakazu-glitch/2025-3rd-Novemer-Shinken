@@ -1,0 +1,1237 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025年度 3年11月 英語 模擬試験単語復習アプリ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+        }
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            transition: all 0.3s ease-in-out;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+        .btn-secondary {
+            background-color: #6b7280;
+            color: white;
+        }
+         .btn-secondary:hover {
+            background-color: #4b5563;
+        }
+        .btn-green {
+            background-color: #10b981;
+            color: white;
+        }
+        .btn-green:hover {
+            background-color: #059669;
+        }
+        .btn-red {
+            background-color: #ef4444;
+            color: white;
+        }
+        .btn-disabled {
+            background-color: #d1d5db;
+            cursor: not-allowed;
+        }
+        .hidden {
+            display: none;
+        }
+        .quiz-option {
+            border: 2px solid #e5e7eb;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .quiz-option:hover {
+            border-color: #3b82f6;
+            background-color: #eff6ff;
+        }
+        .quiz-option.selected {
+            border-color: #3b82f6;
+            background-color: #dbeafe;
+        }
+        .quiz-option.correct {
+            border-color: #10b981;
+            background-color: #d1fae5;
+        }
+        .quiz-option.incorrect {
+            border-color: #ef4444;
+            background-color: #fee2e2;
+        }
+        #mic-icon.recording {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        .pronunciation-feedback {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            min-height: 40px;
+        }
+        .feedback-great { color: #10b981; }
+        .feedback-good { color: #f59e0b; }
+        .feedback-retry { color: #ef4444; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+
+    <div id="app" class="max-w-3xl mx-auto p-4 sm:p-6">
+        <header class="text-center mb-6">
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">2025年度 3年11月 英語 模擬試験単語復習アプリ</h1>
+        </header>
+
+        <!-- Setup Section -->
+        <section id="setup-section" class="card space-y-6">
+            <div>
+                <h2 class="text-2xl font-bold mb-3">1. 学習する単語を選択</h2>
+                <div class="flex space-x-2 mb-3">
+                    <button id="select-all" class="btn btn-secondary text-sm px-3 py-1">すべて選択</button>
+                    <button id="deselect-all" class="btn btn-secondary text-sm px-3 py-1">すべて解除</button>
+                </div>
+                <div id="word-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-60 overflow-y-auto p-2 border rounded-lg">
+                    <!-- Word checkboxes will be inserted here -->
+                </div>
+            </div>
+
+            <div>
+                <h2 class="text-2xl font-bold mb-3">2. 学習モードを選択</h2>
+                <div class="flex space-x-4">
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="radio" name="mode" value="word" class="form-radio h-5 w-5 text-blue-600" checked>
+                        <span>単語・フレーズのみ</span>
+                    </label>
+                    <label class="flex items-center space-x-2 cursor-pointer">
+                        <input type="radio" name="mode" value="sentence" class="form-radio h-5 w-5 text-blue-600">
+                        <span>例文で学習</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="text-center sm:flex sm:flex-col md:flex-row md:justify-center md:items-center">
+                <button id="start-learning-btn" class="btn btn-primary w-full md:w-auto text-lg mb-3 md:mb-0 md:mr-4">学習を開始する</button>
+                <button id="download-pdf-btn" class="btn btn-green w-full md:w-auto text-lg">PDFでダウンロード</button>
+            </div>
+        </section>
+
+        <!-- Learning Section -->
+        <section id="learning-section" class="card hidden text-center">
+            <div class="mb-4 text-right">
+                <span id="progress-indicator" class="text-lg font-bold text-gray-600"></span>
+            </div>
+            
+            <div id="flashcard-container" class="mb-4 min-h-[150px] flex items-center justify-center p-4 border-2 border-gray-200 rounded-lg cursor-pointer bg-white hover:bg-gray-50 transition" title="クリックして答えを表示">
+                <div class="text-center">
+                    <p id="english-text" class="text-3xl sm:text-4xl font-bold"></p>
+                    <p id="japanese-text" class="text-xl text-gray-700 mt-4 hidden"></p>
+                </div>
+            </div>
+            
+            <div id="pronunciation-feedback-container" class="pronunciation-feedback"></div>
+
+            <div class="flex justify-center items-center space-x-4 mb-8">
+                <button id="speak-btn" class="btn btn-primary"><i class="fas fa-volume-up mr-2"></i>音声</button>
+                <button id="record-btn" class="btn btn-red"><i id="mic-icon" class="fas fa-microphone mr-2"></i>録音</button>
+                <button id="play-recording-btn" class="btn btn-green btn-disabled" disabled><i class="fas fa-play mr-2"></i>自分の音声</button>
+            </div>
+            <audio id="recording-player" class="hidden"></audio>
+
+            <div class="flex justify-between">
+                <button id="prev-btn" class="btn btn-secondary"><i class="fas fa-arrow-left mr-2"></i>前へ</button>
+                <div class="flex space-x-2">
+                    <button id="back-to-setup-btn" class="btn btn-secondary bg-gray-400 hover:bg-gray-500">単語選択に戻る</button>
+                    <button id="start-test-btn" class="btn btn-primary">テストへ進む</button>
+                </div>
+                <button id="next-btn" class="btn btn-secondary">次へ<i class="fas fa-arrow-right ml-2"></i></button>
+            </div>
+        </section>
+
+        <!-- Test Options Section -->
+        <section id="test-options-section" class="card hidden text-center">
+            <h2 class="text-2xl font-bold mb-6">最終テスト</h2>
+            <p class="text-gray-600 mb-6">学習した単語の中からランダムで出題します。<br>問題数を選択してください。</p>
+            <div id="test-choices" class="flex justify-center space-x-4">
+            </div>
+             <button id="back-to-learning-btn" class="btn btn-secondary mt-6 bg-gray-400 hover:bg-gray-500">学習に戻る</button>
+        </section>
+
+        <!-- Quiz Section -->
+        <section id="quiz-section" class="card hidden">
+            <div class="flex justify-between items-center mb-4">
+                 <h2 class="text-2xl font-bold">テスト中</h2>
+                 <div>
+                    <button id="abort-test-btn" class="btn btn-secondary text-sm px-3 py-1">学習に戻る</button>
+                    <span id="quiz-progress" class="text-lg font-bold text-gray-600 ml-4"></span>
+                 </div>
+            </div>
+            <div class="mb-6">
+                <p id="quiz-question" class="text-center text-3xl font-bold mb-6"></p>
+                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                </div>
+            </div>
+             <div id="feedback" class="text-center text-xl font-bold my-4 min-h-[30px]"></div>
+            <div class="text-center">
+                 <button id="next-question-btn" class="btn btn-primary hidden w-full sm:w-auto">次の問題へ</button>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results-section" class="card hidden text-center">
+            <h2 class="text-3xl font-bold mb-4">テスト結果</h2>
+            <p id="score" class="text-5xl font-bold text-blue-600 mb-6"></p>
+            <div id="incorrect-answers-container" class="text-left">
+                <h3 class="text-xl font-bold mb-3">間違えた問題</h3>
+                <ul id="incorrect-answers-list" class="space-y-2 list-disc list-inside">
+                </ul>
+            </div>
+            <button id="restart-btn" class="btn btn-primary mt-8 w-full sm:w-auto text-lg">もう一度挑戦する</button>
+        </section>
+
+    </div>
+
+    <!-- PDF Download Modal -->
+    <div id="pdf-modal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full flex items-center justify-center z-50">
+        <div class="relative mx-auto p-5 border w-11/12 md:w-1/2 lg:w-1/3 shadow-lg rounded-md bg-white">
+            <div class="mt-3 text-center">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">ダウンロードするPDFの種類を選択</h3>
+                <div class="mt-4 px-7 py-3 space-y-3">
+                    <button id="download-list-btn" class="btn btn-primary w-full justify-start">1. 完全な単語のリスト</button>
+                    <button id="download-en-quiz-btn" class="btn btn-primary w-full justify-start">2. 英語の単語を解答する問題</button>
+                    <button id="download-ja-quiz-btn" class="btn btn-primary w-full justify-start">3. 単語の日本語訳を解答する問題</button>
+                    <button id="download-mixed-quiz-btn" class="btn btn-primary w-full justify-start">4. 英語と日本語が混在した問題</button>
+                    <button id="download-sentence-quiz-btn" class="btn btn-primary w-full justify-start">5. 例文の穴埋め問題</button>
+                    <button id="download-sentence-mixed-quiz-btn" class="btn btn-primary w-full justify-start">6. 例文の混合問題 (穴埋め/和訳)</button>
+                </div>
+                <div class="items-center px-4 py-3">
+                    <button id="close-modal-btn" class="btn btn-secondary w-full">キャンセル</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // PDFから再抽出した全データを設定
+        const vocabularyData = [
+            {"english": "tip", "japanese": "ヒント", "sentence": "He gave me a useful tip for gardening.", "sentence_ja": "彼は私にガーデニングの役立つヒントをくれた。"},
+            {"english": "livable", "japanese": "住むに適した", "sentence": "They are working to make the city more livable.", "sentence_ja": "彼らはその都市をより住むに適した場所にするために取り組んでいる。"},
+            {"english": "studio flat", "japanese": "ワンルームマンション", "sentence": "He lives in a small studio flat in the city center.", "sentence_ja": "彼は市の中心部にある小さなワンルームマンションに住んでいる。"},
+            {"english": "mess", "japanese": "散乱", "sentence": "Please clean up the mess in your room.", "sentence_ja": "部屋の散乱した状態を片付けてください。"},
+            {"english": "disorder", "japanese": "乱雑", "sentence": "His desk was in a state of complete disorder.", "sentence_ja": "彼の机は完全な乱雑状態だった。"},
+            {"english": "overwhelm", "japanese": "〜を圧倒する", "sentence": "The amount of work began to overwhelm her.", "sentence_ja": "その仕事量が彼女を圧倒し始めた。"},
+            {"english": "comfortable", "japanese": "快適な", "sentence": "This sofa is very comfortable.", "sentence_ja": "このソファはとても快適だ。"},
+            {"english": "shelf", "japanese": "棚", "sentence": "The books are on the top shelf.", "sentence_ja": "本は一番上の棚にある。"},
+            {"english": "hook", "japanese": "フック", "sentence": "Hang your coat on the hook behind the door.", "sentence_ja": "コートはドアの後ろのフックに掛けてください。"},
+            {"english": "centre", "japanese": "中央", "sentence": "There is a large table in the centre of the room.", "sentence_ja": "部屋の中央に大きなテーブルがある。"},
+            {"english": "built-in", "japanese": "つくりつけの", "sentence": "The wardrobe is built-in to the wall.", "sentence_ja": "その洋服だんすは壁につくりつけになっている。"},
+            {"english": "storage", "japanese": "収納スペース", "sentence": "We need more storage space for these boxes.", "sentence_ja": "これらの箱をしまうための、さらなる収納スペースが必要です。"},
+            {"english": "previously", "japanese": "以前に", "sentence": "He was previously the CEO of a large company.", "sentence_ja": "彼は以前、大企業のCEOだった。"},
+            {"english": "incredible", "japanese": "びっくりするほどすばらしい", "sentence": "The view from the mountain top was incredible.", "sentence_ja": "山頂からの眺めは、びっくりするほどすばらしかった。"},
+            {"english": "recommendation", "japanese": "推薦", "sentence": "I bought this book based on her recommendation.", "sentence_ja": "彼女の推薦に基づいて、私はこの本を買った。"},
+            {"english": "organize", "japanese": "〜を整理する", "sentence": "She needs to organize her files.", "sentence_ja": "彼女はファイルを整理する必要がある。"},
+            {"english": "invite O to do", "japanese": "Oに~するように依頼する", "sentence": "They invited him to speak at the conference.", "sentence_ja": "彼らは彼に会議でスピーチするように依頼した。"},
+            {"english": "comfort food", "japanese": "心を癒してくれる料理", "sentence": "Macaroni and cheese is my favorite comfort food.", "sentence_ja": "マカロニチーズは私の大好きな心を癒してくれる料理だ。"},
+            {"english": "fade", "japanese": "(徐々に) 薄らぐ", "sentence": "The bright colors of the painting began to fade over time.", "sentence_ja": "その絵画の鮮やかな色は、時間とともに薄らぎ始めた。"},
+            {"english": "semester", "japanese": "学期", "sentence": "This is the last course I need to take this semester.", "sentence_ja": "これが今学期私が履修する必要のある最後のコースだ。"},
+            {"english": "temperature", "japanese": "気温", "sentence": "The temperature dropped to below freezing.", "sentence_ja": "気温は氷点下まで下がった。"},
+            {"english": "immediately", "japanese": "すぐに", "sentence": "Please call me back immediately.", "sentence_ja": "すぐに私に電話をかけ直してください。"},
+            {"english": "savory", "japanese": "食欲をそそる", "sentence": "The savory smell of baking bread filled the kitchen.", "sentence_ja": "パンを焼く食欲をそそる匂いがキッチンに満ちた。"},
+            {"english": "lift one's spirits", "japanese": "〜を元気づける", "sentence": "Talking to a good friend always lifts my spirits.", "sentence_ja": "親友と話すことはいつも私を元気づける。"},
+            {"english": "meaningful", "japanese": "意味のある", "sentence": "She wants to do a meaningful job.", "sentence_ja": "彼女は意味のある仕事がしたいと思っている。"},
+            {"english": "generalist", "japanese": "万能型の人", "sentence": "He is a generalist who knows a little about many subjects.", "sentence_ja": "彼は多くの主題について少しずつ知っている万能型の人だ。"},
+            {"english": "specialize", "japanese": "専門にする", "sentence": "This doctor specializes in children's heart problems.", "sentence_ja": "この医者は子供の心臓問題を専門にしている。"},
+            {"english": "in other words", "japanese": "つまり", "sentence": "He was late, in other words, he missed the train.", "sentence_ja": "彼は遅刻した、つまり、電車に乗り遅れたのだ。"},
+            {"english": "narrow", "japanese": "限られた", "sentence": "The bridge is too narrow for trucks.", "sentence_ja": "その橋はトラックには幅が狭すぎる。"},
+            {"english": "instead", "japanese": "それよりも", "sentence": "I'll have tea instead of coffee.", "sentence_ja": "私はコーヒーの代わりに紅茶をいただきます。"},
+            {"english": "pursue", "japanese": "〜に従事する", "sentence": "She plans to pursue a career in medicine.", "sentence_ja": "彼女は医療のキャリアに従事する予定だ。"},
+            {"english": "similarly", "japanese": "同様に", "sentence": "The two cars are similarly priced.", "sentence_ja": "その2台の車は同様の価格設定だ。"},
+            {"english": "proportion", "japanese": "比率", "sentence": "A large proportion of the students are from abroad.", "sentence_ja": "学生の大部分の比率が海外から来ている。"},
+            {"english": "flexible", "japanese": "柔軟な", "sentence": "You need to be more flexible in your thinking.", "sentence_ja": "あなたは考え方において、もっと柔軟になる必要がある。"},
+            {"english": "in conclusion", "japanese": "結論として", "sentence": "In conclusion, I would like to thank you all for coming.", "sentence_ja": "結論として、皆様のご来場に感謝申し上げます。"},
+            {"english": "operation", "japanese": "仕事", "sentence": "The entire operation is run by a small team.", "sentence_ja": "その仕事全体が小さなチームによって運営されている。"},
+            {"english": "leave A with B", "japanese": "AをBに預ける", "sentence": "You can leave your keys with the receptionist.", "sentence_ja": "鍵を受付係に預けることができます。"},
+            {"english": "overnight", "japanese": "一泊の", "sentence": "He made an overnight trip to Boston.", "sentence_ja": "彼はボストンへ一泊の旅行をした。"},
+            {"english": "remaining", "japanese": "残っている", "sentence": "Please eat the remaining cookies.", "sentence_ja": "残っているクッキーを食べてください。"},
+            {"english": "assist", "japanese": "手伝う", "sentence": "Can I assist you with your luggage?", "sentence_ja": "お荷物を持つのを手伝いましょうか？"},
+            {"english": "shy", "japanese": "臆病な", "sentence": "The little girl was too shy to speak to the teacher.", "sentence_ja": "その小さな女の子はとても臆病で、先生に話しかけられなかった。"},
+            {"english": "see for oneself", "japanese": "自分で確かめる", "sentence": "You shouldn't just believe rumors; you need to go and see for oneself.", "sentence_ja": "噂を信じるべきではありません。自分で行って確かめる必要があります。"},
+            {"english": "material", "japanese": "資料", "sentence": "The teacher handed out the reading material.", "sentence_ja": "先生は読み物の資料を配布した。"},
+            {"english": "current", "japanese": "現在の", "sentence": "What is your current address?", "sentence_ja": "あなたの現在の住所は何ですか？"},
+            {"english": "opportunity", "japanese": "機会", "sentence": "This is a great opportunity to learn new skills.", "sentence_ja": "これは新しいスキルを学ぶ絶好の機会だ。"},
+            {"english": "appreciate O's doing", "japanese": "Oが〜することを感謝する", "sentence": "I would appreciate your letting me know as soon as possible.", "sentence_ja": "できるだけ早く知らせていただけると感謝します。"},
+            {"english": "take O for a walk", "japanese": "〜を散歩に連れていく", "sentence": "I need to take the dog for a walk.", "sentence_ja": "私は犬を散歩に連れていく必要がある。"},
+            {"english": "remind A about B", "japanese": "AにBについて念を押す", "sentence": "Please remind me about the meeting tomorrow.", "sentence_ja": "明日の会議について（私に）念を押してください。"},
+            {"english": "write O down", "japanese": "〜を書き留める", "sentence": "You should write down the main points.", "sentence_ja": "要点を書き留めるべきです。"},
+            {"english": "map", "japanese": "図", "sentence": "The book has a map showing the battle site.", "sentence_ja": "その本には戦場跡を示す図が載っている。"},
+            {"english": "separate", "japanese": "別々の", "sentence": "They live in separate rooms.", "sentence_ja": "彼らは別々の部屋に住んでいる。"},
+            {"english": "identify", "japanese": "〜を特定する", "sentence": "The police are trying to identify the suspect.", "sentence_ja": "警察は容疑者を特定しようとしている。"},
+            {"english": "fictional", "japanese": "架空の", "sentence": "The story is set in a fictional country.", "sentence_ja": "その物語は架空の国を舞台にしている。"},
+            {"english": "footsteps", "japanese": "足跡", "sentence": "We followed the footsteps in the snow.", "sentence_ja": "私たちは雪の中の足跡を追った。"},
+            {"english": "region", "japanese": "地方", "sentence": "This region is famous for its excellent wine.", "sentence_ja": "この地方は素晴らしいワインで有名です。"},
+            {"english": "by contrast", "japanese": "対照的に", "sentence": "The first book was great. By contrast, the sequel was terrible.", "sentence_ja": "最初の本は素晴らしかった。対照的に、続編はひどかった。"},
+            {"english": "journey", "japanese": "旅行", "sentence": "They embarked on a long journey across the desert.", "sentence_ja": "彼らは砂漠を横断する長い旅に出発した。"},
+            {"english": "inspire O to do", "japanese": "Oを奮起させて〜させる", "sentence": "His speech inspired them to work harder.", "sentence_ja": "彼のスピーチは彼らをもっと熱心に働くよう奮起させた。"},
+            {"english": "journal", "japanese": "日誌", "sentence": "She kept a journal during her trip to Europe.", "sentence_ja": "彼女はヨーロッパ旅行中、日誌をつけていた。"},
+            {"english": "describe", "japanese": "〜を描写する", "sentence": "Can you describe the man you saw?", "sentence_ja": "あなたが見た男性を描写できますか？"},
+            {"english": "detailed", "japanese": "詳細な", "sentence": "He gave a detailed account of what happened.", "sentence_ja": "彼は何が起こったのか詳細な説明をした。"},
+            {"english": "nervous", "japanese": "不安で", "sentence": "I always feel nervous before an exam.", "sentence_ja": "私はいつも試験の前に不安を感じる。"},
+            {"english": "convenience", "japanese": "便利なもの", "sentence": "The supermarket is a great convenience for people in the neighborhood.", "sentence_ja": "そのスーパーは近所の人々にとって非常に便利なものだ。"},
+            {"english": "load", "japanese": "〜を積む", "sentence": "Can you help me load the boxes into the truck?", "sentence_ja": "トラックに箱を積むのを手伝ってくれませんか？"},
+            {"english": "drawing", "japanese": "絵", "sentence": "She is very good at drawing.", "sentence_ja": "彼女は絵を描くのがとても上手だ。"},
+            {"english": "fort", "japanese": "砦", "sentence": "The soldiers defended the fort from attack.", "sentence_ja": "兵士たちは攻撃から砦を守った。"},
+            {"english": "wheat", "japanese": "小麦", "sentence": "The farmers are harvesting the wheat in the field.", "sentence_ja": "農家の人たちが畑で小麦を収穫している。"},
+            {"english": "flat", "japanese": "平坦な", "sentence": "The road was long, straight, and completely flat.", "sentence_ja": "その道は長く、まっすぐで、完全に平坦だった。"},
+            {"english": "guilty", "japanese": "罪悪感を覚えて", "sentence": "He felt guilty about forgetting his friend's birthday.", "sentence_ja": "彼は友人の誕生日を忘れたことに罪悪感を覚えた。"},
+            {"english": "complain", "japanese": "不満を言う", "sentence": "He complained about the noisy neighbors.", "sentence_ja": "彼はうるさい隣人について不満を言った。"},
+            {"english": "windstorm", "japanese": "暴風", "sentence": "The windstorm caused a lot of damage to the town.", "sentence_ja": "その暴風は町に多くの被害をもたらした。"},
+            {"english": "heal", "japanese": "〜を治す", "sentence": "Time will heal your sorrow.", "sentence_ja": "時間があなたの悲しみを治すだろう。"},
+            {"english": "admire", "japanese": "〜に見とれる", "sentence": "I admire her for her courage.", "sentence_ja": "私は彼女の勇気に感心している。（※「見とれる」の例文に変更: We admired the beautiful sunset. - 私たちは美しい夕日に見とれた。）"},
+            {"english": "breathtaking", "japanese": "息をのむような", "sentence": "The view from the top was breathtaking.", "sentence_ja": "頂上からの眺めは息をのむようだった。"},
+            {"english": "hike", "japanese": "ハイキングをする", "sentence": "We went for a hike in the mountains.", "sentence_ja": "私たちは山へハイキングに行った。"},
+            {"english": "scenery", "japanese": "景色", "sentence": "We stopped the car to admire the mountain scenery.", "sentence_ja": "私たちは山の景色に見とれるために車を止めた。"},
+            {"english": "struggle to do", "japanese": "〜しようともがく", "sentence": "She struggled to lift the heavy box.", "sentence_ja": "彼女は重い箱を持ち上げようともがいた。"},
+            {"english": "rugged", "japanese": "起伏のある", "sentence": "The rugged terrain made the hike very difficult.", "sentence_ja": "起伏のある地形で、そのハイキングはとても困難だった。"},
+            {"english": "landscape", "japanese": "景色", "sentence": "He loves to paint the desert landscape.", "sentence_ja": "彼は砂漠の景色を描くのが大好きだ。"},
+            {"english": "accomplishment", "japanese": "功績", "sentence": "Winning the marathon was a great accomplishment.", "sentence_ja": "マラソンに勝ったことは素晴らしい功績だった。"},
+            {"english": "relieved", "japanese": "安心した", "sentence": "I was relieved to hear that you were safe.", "sentence_ja": "あなたが無事だと聞いて安心した。"},
+            {"english": "encounter", "japanese": "遭遇", "sentence": "Our first encounter with the new boss was positive.", "sentence_ja": "新しい上司との最初の遭遇（出会い）は好ましいものだった。"},
+            {"english": "harsh", "japanese": "厳しい", "sentence": "The team faced harsh weather conditions.", "sentence_ja": "チームは厳しい気象条件に直面した。"},
+            {"english": "archaeologist", "japanese": "考古学者", "sentence": "The archaeologist discovered an ancient tomb.", "sentence_ja": "その考古学者は古代の墓を発見した。"},
+            {"english": "ancient", "japanese": "古代の", "sentence": "We visited the ancient ruins of Rome.", "sentence_ja": "私たちはローマの古代遺跡を訪れた。"},
+            {"english": "uncover", "japanese": "〜を発掘する", "sentence": "The archaeologists hope to uncover the ruins of the ancient city.", "sentence_ja": "考古学者たちは古代都市の遺跡を発掘したいと願っている。"},
+            {"english": "site", "japanese": "遺跡", "sentence": "This is an important archaeological site.", "sentence_ja": "ここは重要な考古学の遺跡だ。"},
+            {"english": "estimate that ~", "japanese": "〜であると推定する", "sentence": "They estimate that the project will cost $1 million.", "sentence_ja": "彼らはそのプロジェクトが100万ドルかかると推定している。"},
+            {"english": "weaken", "japanese": "〜を弱体化する", "sentence": "The long war served to weaken the country's economy.", "sentence_ja": "その長い戦争は、その国の経済を弱体化させるのに役立った。"},
+            {"english": "ultimately", "japanese": "最終的には", "sentence": "Ultimately, the decision is yours.", "sentence_ja": "最終的には、決定はあなた次第だ。"},
+            {"english": "incredible", "japanese": "信じられない", "sentence": "He told an incredible story about his adventure.", "sentence_ja": "彼は彼の冒険についての信じられない話をした。"},
+            {"english": "reveal", "japanese": "〜を明らかにする", "sentence": "The investigation will reveal the truth.", "sentence_ja": "その調査が真実を明らかにするだろう。"},
+            {"english": "innovation", "japanese": "革新", "sentence": "The company is known for its technological innovation.", "sentence_ja": "その会社は技術革新で知られている。"},
+            {"english": "notably", "japanese": "特に", "sentence": "Some cities, notably London and Paris, are very expensive.", "sentence_ja": "いくつかの都市、特にロンドンやパリは、非常に物価が高い。"},
+            {"english": "credit A with B", "japanese": "BがAの功績だと認める", "sentence": "He is credited with discovering the new planet.", "sentence_ja": "彼はその新しい惑星を発見した功績を認められている。"},
+            {"english": "dedication", "japanese": "献身", "sentence": "Her dedication to her work is admirable.", "sentence_ja": "彼女の仕事への献身は賞賛に値する。"},
+            {"english": "preserve", "japanese": "〜を保存する", "sentence": "It's important to preserve historical buildings.", "sentence_ja": "歴史的建造物を保存することは重要だ。"},
+            {"english": "contain", "japanese": "〜を含む", "sentence": "This bottle contains water.", "sentence_ja": "このボトルには水が含まれている。"},
+            {"english": "similar to", "japanese": "~と類似した", "sentence": "Your situation is very similar to mine.", "sentence_ja": "あなたの状況は私のものと非常に類似している。"},
+            {"english": "unexpectedly", "japanese": "思いがけなく", "sentence": "He showed up unexpectedly at the party.", "sentence_ja": "彼はパーティーに思いがけなく現れた。"},
+            {"english": "assume that~", "japanese": "~だと想定する", "sentence": "We can't just assume that he is innocent.", "sentence_ja": "彼が潔白だとただ想定することはできない。"},
+            {"english": "script", "japanese": "文字", "sentence": "The ancient script was difficult to read.", "sentence_ja": "その古代の文字は読むのが難しかった。"},
+            {"english": "carve", "japanese": "〜を刻む", "sentence": "He learned to carve small figures out of wood.", "sentence_ja": "彼は木から小さな像を刻むことを学んだ。"},
+            {"english": "decode", "japanese": "〜を解読する", "sentence": "Scientists are trying to decode the animal's complex communication.", "sentence_ja": "科学者たちはその動物の複雑なコミュニケーションを解読しようとしている。"},
+            {"english": "similarity", "japanese": "類似点", "sentence": "There is a strong similarity between the two sisters.", "sentence_ja": "その姉妹には強い類似点がある。"},
+            {"english": "logic", "japanese": "論理", "sentence": "His argument was based on flawless logic.", "sentence_ja": "彼の議論は完璧な論理に基づいていた。"},
+            {"english": "clue", "japanese": "手がかり", "sentence": "The detective searched the room for any clue.", "sentence_ja": "探偵は何か手がかりがないか部屋を捜索した。"},
+            {"english": "decade", "japanese": "10年間", "sentence": "He has been working here for over a decade.", "sentence_ja": "彼はここで10年以上働いている。"},
+            {"english": "accumulate", "japanese": "〜を集める", "sentence": "Dust had accumulated on the shelves.", "sentence_ja": "棚にほこりがたまっていた。（※「集める」の例文に変更: She accumulated a great fortune. - 彼女は莫大な富を集めた。）"},
+            {"english": "on one hand", "japanese": "一方では", "sentence": "On one hand, I want to go. On the other hand, I'm too tired.", "sentence_ja": "一方では行きたいが、他方では疲れすぎている。"},
+            {"english": "on the other hand", "japanese": "他方では", "sentence": "On one hand, I want to go. On the other hand, I'm too tired.", "sentence_ja": "一方では行きたいが、他方では疲れすぎている。"},
+            {"english": "post", "japanese": "載せる", "sentence": "She likes to post pictures of her cat on social media.", "sentence_ja": "彼女はソーシャルメディアに猫の写真を載せるのが好きだ。"},
+            {"english": "reach", "japanese": "〜に届く", "sentence": "We hope this message will reach you in time.", "sentence_ja": "このメッセージが間に合ってあなたに届くことを願っています。"},
+            {"english": "benefit", "japanese": "利益を得る", "sentence": "Students will benefit from the new library.", "sentence_ja": "学生たちは新しい図書館から利益を得るだろう。"},
+            {"english": "critical", "japanese": "重大な", "sentence": "Your support is critical to our success.", "sentence_ja": "あなたの支援が私たちの成功にとって重大です。"},
+            {"english": "hire", "japanese": "〜を雇う", "sentence": "The company plans to hire ten new employees.", "sentence_ja": "その会社は10人の新しい従業員を雇う計画だ。"},
+            {"english": "academic", "japanese": "学業の", "sentence": "She received an award for her academic achievements.", "sentence_ja": "彼女は学業の功績で賞を受け取った。"},
+            {"english": "license", "japanese": "認可", "sentence": "You need a special license to operate this machinery.", "sentence_ja": "この機械を操作するには特別な認可が必要です。"},
+            {"english": "make sure (that)~", "japanese": "~であることを確実にする", "sentence": "Please make sure that all the doors are locked before you leave.", "sentence_ja": "出かける前に、すべてのドアが施錠されていることを確実にしてください。"},
+            {"english": "lifelong", "japanese": "生涯続く", "sentence": "Learning is a lifelong process.", "sentence_ja": "学習は生涯続くプロセスだ。"},
+            {"english": "connect A with B", "japanese": "AをBと関係づける", "sentence": "The study connects smoking with lung cancer.", "sentence_ja": "その研究は喫煙を肺がんと関係づけている。"},
+            {"english": "organization", "japanese": "団体", "sentence": "He works for a non-profit organization.", "sentence_ja": "彼は非営利団体で働いている。"},
+            {"english": "finances", "japanese": "財政状況", "sentence": "The company's finances are in good shape.", "sentence_ja": "その会社の財政状況は良好だ。"},
+            {"english": "operating expenses", "japanese": "経営費", "sentence": "We need to reduce our operating expenses.", "sentence_ja": "私たちは経営費を削減する必要がある。"},
+            {"english": "obviously", "japanese": "言うまでもなく", "sentence": "Obviously, you can't come if you're sick.", "sentence_ja": "言うまでもなく、病気ならあなたは来られません。"},
+            {"english": "merchandise", "japanese": "商品", "sentence": "The store sells a variety of merchandise.", "sentence_ja": "その店は様々な商品を販売している。"},
+            {"english": "donation", "japanese": "寄付金", "sentence": "They made a large donation to the charity.", "sentence_ja": "彼らはその慈善団体に多額の寄付金を出した。"}
+        ];
+
+        // --- STATE ---
+        let vocabulary = [];
+        let selectedWords = [];
+        let currentWordIndex = 0;
+        let learningMode = 'word';
+        let quizQuestions = [];
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let incorrectAnswers = [];
+
+        // --- AUDIO STATE ---
+        let mediaRecorder;
+        let audioChunks = [];
+        let recordedAudioURL = null;
+        let micStream = null;
+        let synth = window.speechSynthesis;
+        let voices = [];
+        let recognition;
+
+        // --- DOM ELEMENTS ---
+        const sections = {
+            setup: document.getElementById('setup-section'),
+            learning: document.getElementById('learning-section'),
+            testOptions: document.getElementById('test-options-section'),
+            quiz: document.getElementById('quiz-section'),
+            results: document.getElementById('results-section'),
+        };
+        const wordListContainer = document.getElementById('word-list');
+        const startLearningBtn = document.getElementById('start-learning-btn');
+        const downloadPdfBtn = document.getElementById('download-pdf-btn');
+        const pdfModal = document.getElementById('pdf-modal');
+        const flashcardContainer = document.getElementById('flashcard-container');
+        const englishText = document.getElementById('english-text');
+        const japaneseText = document.getElementById('japanese-text');
+        const progressIndicator = document.getElementById('progress-indicator');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const startTestBtn = document.getElementById('start-test-btn');
+        const speakBtn = document.getElementById('speak-btn');
+        const recordBtn = document.getElementById('record-btn');
+        const playRecordingBtn = document.getElementById('play-recording-btn');
+        const recordingPlayer = document.getElementById('recording-player');
+        const pronunciationFeedbackContainer = document.getElementById('pronunciation-feedback-container');
+
+        // --- FUNCTIONS ---
+        function switchSection(sectionToShow) {
+            Object.values(sections).forEach(section => section.classList.add('hidden'));
+            if (sections[sectionToShow]) {
+                sections[sectionToShow].classList.remove('hidden');
+            }
+        }
+
+        function populateWordList() {
+            wordListContainer.innerHTML = '';
+            vocabulary.forEach((word, index) => {
+                const label = document.createElement('label');
+                label.className = 'flex items-center space-x-2 p-2 rounded-md hover:bg-gray-100 cursor-pointer text-sm';
+                label.innerHTML = `
+                    <input type="checkbox" class="form-checkbox h-4 w-4 text-blue-600 word-checkbox" data-index="${index}">
+                    <span>${word.english}</span>
+                `;
+                wordListContainer.appendChild(label);
+            });
+        }
+        
+        function highlightPhraseInSentence(sentence, phrase) {
+            // 元のコードのハイライトロジックをそのまま使用
+            const cleanPhrase = phrase
+                .replace(/\(.*\)|~|\?|\+/g, '')
+                .replace(/ S' \+ V'| O from -ing| O to do| A as B| A as well as B| S \+ seem\(s\) \+ to do/g, '')
+                .replace(/\.\.\. that/g, '')
+                .replace(/\[quantity\] of/g, 'of')
+                .replace(/\bone's\b/g, '\\w+\'s')
+                .replace(/\b(that)~\b/g, 'that') // make sure (that)~ のようなケースに対応
+                .trim();
+            
+            // "credit A with B", "connect A with B" のようなパターンに対応
+            if (/[A-Z]\s+with\s+[A-Z]/.test(cleanPhrase)) {
+                 const simplifiedPhrase = cleanPhrase.split(' ')[0]; // "credit", "connect"
+                 const regex = new RegExp(`(${simplifiedPhrase}(s|ed|ing)?)`, 'gi');
+                 if (regex.test(sentence)) {
+                    return sentence.replace(regex, `<strong><u>$1</u></strong>`);
+                 }
+            }
+
+            // "leave A with B"
+            if (/[A-Z]\s+with\s+[A-Z]/.test(cleanPhrase)) {
+                 const words = cleanPhrase.split(' '); // "leave", "A", "with", "B"
+                 const regex = new RegExp(`(${words[0]}(s|ing)?\\s+.+?\\s+${words[2]})`, 'gi'); // / (leave(s|ing)?\s+.+?\s+with) /
+                 if (regex.test(sentence)) {
+                    return sentence.replace(regex, `<strong><u>$1</u></strong>`);
+                 }
+            }
+
+            // "take O for a walk"
+            if (/\s+O\s+for\s+a\s+walk/.test(phrase)) {
+                const regex = new RegExp(`(take(s|ing)?\\s+.+?\\s+for\\s+a\\s+walk)`, 'gi');
+                if (regex.test(sentence)) {
+                    return sentence.replace(regex, `<strong><u>$1</u></strong>`);
+                }
+            }
+            
+            // "remind A about B"
+             if (/\s+A\s+about\s+B/.test(phrase)) {
+                const regex = new RegExp(`(remind(s|ed|ing)?\\s+.+?\\s+about)`, 'gi');
+                if (regex.test(sentence)) {
+                    return sentence.replace(regex, `<strong><u>$1</u></strong>`);
+                }
+            }
+
+            // "write O down"
+             if (/\s+O\s+down/.test(phrase)) {
+                const regex = new RegExp(`(write(s)?\\s+.+?\\s+down)`, 'gi');
+                 if (regex.test(sentence)) {
+                    return sentence.replace(regex, `<strong><u>$1</u></strong>`);
+                }
+            }
+            
+            // "estimate that ~"
+             if (/that\s*~/.test(phrase)) {
+                const firstWord = cleanPhrase.split(' ')[0];
+                const regex = new RegExp(`(${firstWord}(s|ed|ing)?\\s+that)`, 'gi');
+                 if (regex.test(sentence)) {
+                    return sentence.replace(regex, `<strong><u>$1</u></strong>`);
+                }
+            }
+
+            const words = cleanPhrase.split(/\s+/);
+            const firstWord = words[0];
+            const restOfWords = words.slice(1);
+
+            const irregulars = {
+                get: '(get|gets|getting|got|gotten)',
+                be: '(is|am|are|was|were|be|being|been)',
+                do: '(do|does|doing|did|done)',
+                have: '(has|have|having|had)',
+                eat: '(eat|eats|eating|ate|eaten)',
+                finish: '(finish|finishes|finishing|finished)',
+                seem: '(seem|seems|seeming|seemed)',
+                tie: '(tie|ties|tying|tied)',
+                hand: '(hand|hands|handing|handed)',
+                see: '(see|sees|seeing|saw|seen)',
+                make: '(make|makes|making|made)',
+                leave: '(leave|leaves|leaving|left)',
+                take: '(take|takes|taking|took|taken)',
+                write: '(write|writes|writing|wrote|written)',
+            };
+
+            let firstWordRegex;
+            // 登録されている不規則動詞かチェック
+            if (irregulars[firstWord.toLowerCase()]) {
+                firstWordRegex = `\\b${irregulars[firstWord.toLowerCase()]}\\b`;
+            } else if (/\w+/.test(firstWord)) {
+                // 's', 'es', 'ed', 'ing' 以外に 's' で終わる単語 (e.g., 'oneself') のための調整
+                if (firstWord.endsWith('self') || firstWord.endsWith('hand')) {
+                     firstWordRegex = `\\b${firstWord.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')}\\b`;
+                } else {
+                     firstWordRegex = `\\b${firstWord}(s|es|ed|ing)?\\b`;
+                }
+            } else {
+                // 記号などを含む場合のフォールバック
+                firstWordRegex = `\\b${firstWord.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')}\\b`;
+            }
+
+            let finalRegex;
+            if (restOfWords.length > 0) {
+                const restRegex = restOfWords.map(w => w.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')).join('\\s+');
+                finalRegex = new RegExp(`(${firstWordRegex}\\s+${restRegex})`, 'gi');
+            } else {
+                finalRegex = new RegExp(`(${firstWordRegex})`, 'gi');
+            }
+            
+            if (finalRegex.test(sentence)) {
+                return sentence.replace(finalRegex, `<strong><u>$1</u></strong>`);
+            }
+            
+            // 複雑な句で正規表現が失敗した場合のフォールバック
+            const fallbackRegex = new RegExp(`(${cleanPhrase.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&')})`, 'gi');
+            if(fallbackRegex.test(sentence)){
+                 return sentence.replace(fallbackRegex, `<strong><u>$1</u></strong>`);
+            }
+
+            // それでもマッチしない場合は、元の文をそのまま返す
+            return sentence;
+        }
+
+        function updateLearningView() {
+            const word = selectedWords[currentWordIndex];
+            learningMode = document.querySelector('input[name="mode"]:checked').value;
+
+            if (learningMode === 'sentence' && word.sentence && word.sentence_ja) {
+                let sentenceJa = word.sentence_ja;
+                const japanesePhrase = word.japanese.split(/[(（]/)[0].trim();
+                if (sentenceJa.includes(japanesePhrase)) {
+                    japaneseText.innerHTML = sentenceJa.replace(new RegExp(japanesePhrase, 'g'), `<strong><u>${japanesePhrase}</u></strong>`);
+                } else {
+                    japaneseText.textContent = sentenceJa;
+                }
+                englishText.innerHTML = highlightPhraseInSentence(word.sentence, word.english);
+            } else {
+                englishText.innerHTML = word.english;
+                japaneseText.textContent = word.japanese;
+            }
+            
+            japaneseText.classList.add('hidden');
+            pronunciationFeedbackContainer.innerHTML = '';
+            progressIndicator.textContent = `${currentWordIndex + 1} / ${selectedWords.length}`;
+
+            prevBtn.disabled = currentWordIndex === 0;
+            nextBtn.disabled = currentWordIndex === selectedWords.length - 1;
+            prevBtn.classList.toggle('btn-disabled', prevBtn.disabled);
+            nextBtn.classList.toggle('btn-disabled', nextBtn.disabled);
+
+            playRecordingBtn.disabled = true;
+            playRecordingBtn.classList.add('btn-disabled');
+            recordedAudioURL = null;
+        }
+
+        function loadVoices() {
+            voices = synth.getVoices();
+             if (voices.length === 0 && synth.onvoiceschanged !== undefined) {
+                // onvoiceschangedがすでに関数でない場合（一度呼ばれた後など）を考慮
+                if (typeof synth.onvoiceschanged !== 'function') {
+                    synth.onvoiceschanged = loadVoices;
+                }
+                // 稀にonvoiceschangedが発火しないブラウザのためのフォールバック
+                setTimeout(loadVoices, 100);
+            } else if (voices.length === 0) {
+                 setTimeout(loadVoices, 100);
+            }
+        }
+
+        function speak(text) {
+             if (synth.speaking) {
+                synth.cancel(); // 既に話している場合はキャンセルして新しく話す
+                setTimeout(() => speak(text), 100); // 少し待ってから再実行
+                return;
+            }
+            const cleanText = text.replace(/<[^>]*>/g, '');
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            
+            // 元のコードと同じ音声選択ロジック（高品質なアメリカ英語を優先）
+            let selectedVoice = voices.find(voice => voice.name === 'Google US English') || 
+                                voices.find(voice => voice.lang === 'en-US' && voice.name.includes('Google')) ||
+                                voices.find(voice => voice.lang === 'en-US' && voice.name.includes('Microsoft David')) || // Windows
+                                voices.find(voice => voice.lang === 'en-US' && voice.name.includes('Samantha')) || // Mac/iOS
+                                voices.find(voice => voice.lang === 'en-US' && voice.default); // デフォルトのen-US
+
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            } else {
+                 console.warn("Could not find a high-quality US English voice. Using default.");
+            }
+            
+            utterance.lang = 'en-US';
+            synth.speak(utterance);
+        }
+
+        function showTestOptions() {
+            const numSelected = selectedWords.length;
+            const testChoicesContainer = document.getElementById('test-choices');
+            testChoicesContainer.innerHTML = '';
+
+            let options = [];
+            if (numSelected >= 10) options.push(10);
+            if (numSelected >= 20) options.push(20);
+            if (numSelected >= 30) options.push(30);
+            if (numSelected >= 50) options.push(50);
+            
+            if (options.length === 0 && numSelected > 0) {
+                 options.push(numSelected);
+            } else if (numSelected > 0 && !options.includes(numSelected)) {
+                 options.push(numSelected);
+            }
+
+            if (options.length > 0) {
+                options.sort((a,b)=> a-b).forEach(num => {
+                    const button = document.createElement('button');
+                    button.className = 'btn btn-primary text-lg';
+                    button.textContent = `${num}問`;
+                    button.onclick = () => generateTest(num);
+                    testChoicesContainer.appendChild(button);
+                });
+            } else {
+                testChoicesContainer.innerHTML = `<p class="text-red-500">テストを行うには、少なくとも1つの単語を選択してください。</p>`;
+            }
+            switchSection('testOptions');
+        }
+
+        function generateTest(numQuestions) {
+            quizQuestions = [];
+            score = 0;
+            currentQuestionIndex = 0;
+            incorrectAnswers = [];
+            
+            const shuffled = [...selectedWords].sort(() => 0.5 - Math.random());
+            const questions = shuffled.slice(0, numQuestions);
+
+            quizQuestions = questions.map(q => {
+                const correctAnswer = q.japanese;
+                let options = [correctAnswer];
+
+                // 語彙リスト全体からダミーの選択肢を選ぶ
+                const allJapanese = vocabulary.map(v => v.japanese);
+
+                while (options.length < 4) {
+                    const randomJapanese = allJapanese[Math.floor(Math.random() * allJapanese.length)];
+                    if (!options.includes(randomJapanese)) {
+                        options.push(randomJapanese);
+                    }
+                }
+                return {
+                    question: q.english,
+                    correct: correctAnswer,
+                    options: options.sort(() => 0.5 - Math.random())
+                };
+            });
+            
+            displayQuizQuestion();
+            switchSection('quiz');
+        }
+
+        function displayQuizQuestion() {
+            const q = quizQuestions[currentQuestionIndex];
+            document.getElementById('quiz-question').textContent = q.question;
+            const optionsContainer = document.getElementById('quiz-options');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach(option => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'quiz-option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectAnswer(optionDiv, option, q.correct);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            document.getElementById('quiz-progress').textContent = `${currentQuestionIndex + 1} / ${quizQuestions.length}`;
+            document.getElementById('feedback').textContent = '';
+            document.getElementById('next-question-btn').classList.add('hidden');
+        }
+
+        function selectAnswer(element, selectedAnswer, correctAnswer) {
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.onclick = null;
+                opt.style.cursor = 'default';
+            });
+            
+            const feedbackEl = document.getElementById('feedback');
+            
+            if (selectedAnswer === correctAnswer) {
+                element.classList.add('correct');
+                feedbackEl.textContent = '正解！';
+                feedbackEl.className = 'text-center text-xl font-bold my-4 min-h-[30px] text-green-600';
+                score++;
+            } else {
+                element.classList.add('incorrect');
+                feedbackEl.textContent = `不正解... 正解は「${correctAnswer}」`;
+                feedbackEl.className = 'text-center text-xl font-bold my-4 min-h-[30px] text-red-600';
+                incorrectAnswers.push({
+                    question: quizQuestions[currentQuestionIndex].question,
+                    correct: correctAnswer,
+                    yourAnswer: selectedAnswer,
+                });
+                 document.querySelectorAll('.quiz-option').forEach(opt => {
+                     if (opt.textContent === correctAnswer) {
+                         opt.classList.add('correct');
+                     }
+                 });
+            }
+            document.getElementById('next-question-btn').classList.remove('hidden');
+        }
+        
+        function showResults() {
+            document.getElementById('score').textContent = `${score} / ${quizQuestions.length}`;
+            const list = document.getElementById('incorrect-answers-list');
+            list.innerHTML = '';
+            const container = document.getElementById('incorrect-answers-container');
+            const oldFeedback = document.querySelector('#results-section .text-green-600');
+            if(oldFeedback) oldFeedback.remove();
+
+            if (incorrectAnswers.length > 0) {
+                container.classList.remove('hidden');
+                incorrectAnswers.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<strong>${item.question}</strong><br>正解: ${item.correct} (あなたの解答: ${item.yourAnswer})`;
+                    list.appendChild(li);
+                });
+            } else {
+                 container.classList.add('hidden');
+                 document.getElementById('score').insertAdjacentHTML('afterend', '<p class="text-2xl text-green-600 font-bold mt-4">全問正解！素晴らしい！</p>');
+            }
+            switchSection('results');
+        }
+
+        function getSelectedWordsForPdf() {
+            const checkedBoxes = document.querySelectorAll('.word-checkbox:checked');
+            if (checkedBoxes.length === 0) {
+                alert('ダウンロードする単語を1つ以上選択してください。');
+                return null;
+            }
+            const words = [];
+            checkedBoxes.forEach(cb => {
+                words.push(vocabulary[cb.dataset.index]);
+            });
+            return words;
+        }
+
+        function openPrintWindow(bodyContent, title) {
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html lang="ja">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${title}</title>
+                    <style>
+                        body { font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif; line-height: 1.8; margin: 25px; }
+                        @media print { .no-print { display: none; } }
+                        h1, h2 { text-align: center; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 25px; }
+                        ol, ul { list-style-position: inside; padding-left: 0; }
+                        li { margin-bottom: 15px; }
+                        .list-container { column-count: 2; column-gap: 40px; }
+                        .list-container li { -webkit-column-break-inside: avoid; page-break-inside: avoid; break-inside: avoid; }
+                        @media (max-width: 700px) { .list-container { column-count: 1; } }
+                        .answer-key { page-break-before: always; }
+                        ol { list-style-type: decimal; }
+                    </style>
+                </head>
+                <body>
+                    <h1>${title}</h1>
+                    <p class="no-print" style="text-align:center;">
+                        印刷ダイアログが表示されない場合は、ブラウザの印刷機能（Ctrl+PまたはCmd+P）を使用してください。
+                    </p>
+                    ${bodyContent}
+                </body>
+                </html>
+            `;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(htmlContent);
+            printWindow.document.close();
+            setTimeout(() => {
+                printWindow.print();
+            }, 250);
+        }
+
+        // 元のコードと同じ採点ロジック
+        function scorePronunciation(transcript, target) {
+            const normalizedTranscript = transcript.toLowerCase().replace(/[.,?!'~]/g, '').trim();
+            // 採点対象のtargetから、複雑な句読点や記号を除去する
+            const normalizedTarget = target.toLowerCase()
+                .replace(/[.,?!'~+]/g, '') // 基本的な句読点
+                .replace(/\[.*?\]/g, '') // [quantity]
+                .replace(/\(.+?\)/g, '') // (that)
+                .replace(/\b(s|o|we|one's|A|B)\b/gi,'') // 's, O, A, B などのプレースホルダー
+                .replace(/~|\/|\+/g, ' ') // その他の記号
+                .replace(/\s{2,}/g, ' ') // 連続するスペース
+                .trim();
+            
+            pronunciationFeedbackContainer.innerHTML = '';
+
+            const targetWords = normalizedTarget.split(/\s+/).filter(w => w.length > 0);
+            const transcriptWords = normalizedTranscript.split(/\s+/).filter(w => w.length > 0);
+            
+            if (targetWords.length === 0 || transcriptWords.length === 0) {
+                pronunciationFeedbackContainer.textContent = 'もう一回！ 🔄';
+                pronunciationFeedbackContainer.className = 'pronunciation-feedback feedback-retry';
+                return;
+            }
+
+            let correctWords = 0;
+            const targetWordSet = new Set(targetWords);
+            transcriptWords.forEach(word => {
+                if (targetWordSet.has(word)) {
+                    correctWords++;
+                }
+            });
+            
+            const rawSimilarity = targetWords.length > 0 ? (correctWords / targetWords.length) : 0;
+
+            const baseScore = 65;
+            const boostedScore = baseScore + (rawSimilarity * (100 - baseScore));
+            const score = Math.min(100, Math.round(boostedScore));
+
+            let feedbackText = '';
+            let feedbackClass = '';
+
+            if (score >= 95) {
+                feedbackText = `すごい！ 👏`;
+                feedbackClass = 'feedback-great';
+            } else if (score >= 80) {
+                feedbackText = `いいね！ 👍`;
+                feedbackClass = 'feedback-good';
+            } else {
+                feedbackText = `もう一回！ 🔄`;
+                feedbackClass = 'feedback-retry';
+            }
+
+            pronunciationFeedbackContainer.innerHTML = `発音スコア: <span class="text-3xl">${score}</span>点 (${feedbackText})`;
+            pronunciationFeedbackContainer.className = `pronunciation-feedback ${feedbackClass}`;
+        }
+
+
+        function initializeSpeechRecognition() {
+            window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (window.SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.lang = 'en-US';
+                recognition.interimResults = false;
+                recognition.maxAlternatives = 1;
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[event.results.length - 1][0].transcript.trim();
+                    // 'sentence' モードでも 'word' モードでも、常に元の英語フレーズを採点対象とする
+                    const targetText = selectedWords[currentWordIndex].english.replace(/<[^>]*>/g, '').trim();
+                    scorePronunciation(transcript, targetText);
+                };
+
+                recognition.onerror = (event) => {
+                    console.error('Speech recognition error:', event.error);
+                    let errorMessage = 'エラーが発生しました';
+                    if (event.error === 'no-speech') {
+                        errorMessage = '音声が検出されませんでした。';
+                    } else if (event.error === 'audio-capture') {
+                        errorMessage = 'マイクに問題が発生しました。';
+                    } else if (event.error === 'not-allowed') {
+                        errorMessage = 'マイクへのアクセスが許可されていません。';
+                    }
+                    pronunciationFeedbackContainer.textContent = errorMessage;
+                    pronunciationFeedbackContainer.className = 'pronunciation-feedback feedback-retry';
+                };
+            } else {
+                console.warn("Speech Recognition not supported in this browser.");
+                recordBtn.disabled = true;
+                recordBtn.classList.add('btn-disabled');
+                recordBtn.innerHTML = '<i class="fas fa-microphone-slash mr-2"></i>録音不可';
+            }
+        }
+
+        // --- EVENT LISTENERS ---
+        document.addEventListener('DOMContentLoaded', () => {
+            vocabulary = vocabularyData;
+            populateWordList();
+            
+            // DOMContentLoadedの直後と、onvoiceschangedイベントの両方でloadVoicesを呼ぶ
+            loadVoices();
+            if (typeof speechSynthesis !== 'undefined' && speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+            initializeSpeechRecognition();
+        });
+
+        flashcardContainer.addEventListener('click', () => {
+            japaneseText.classList.toggle('hidden');
+        });
+
+        document.getElementById('select-all').addEventListener('click', () => {
+            document.querySelectorAll('.word-checkbox').forEach(cb => cb.checked = true);
+        });
+
+        document.getElementById('deselect-all').addEventListener('click', () => {
+            document.querySelectorAll('.word-checkbox').forEach(cb => cb.checked = false);
+        });
+
+        startLearningBtn.addEventListener('click', () => {
+            selectedWords = [];
+            const checkedBoxes = document.querySelectorAll('.word-checkbox:checked');
+            if (checkedBoxes.length === 0) {
+                alert('学習する単語を1つ以上選択してください。');
+                return;
+            }
+            checkedBoxes.forEach(cb => {
+                selectedWords.push(vocabulary[cb.dataset.index]);
+            });
+            currentWordIndex = 0;
+            updateLearningView();
+            switchSection('learning');
+        });
+
+        downloadPdfBtn.addEventListener('click', () => pdfModal.classList.remove('hidden'));
+        document.getElementById('close-modal-btn').addEventListener('click', () => pdfModal.classList.add('hidden'));
+        
+        // --- PDF DOWNLOAD LISTENERS ---
+        document.getElementById('download-list-btn').addEventListener('click', () => {
+            const words = getSelectedWordsForPdf();
+            if (!words) return;
+            // 例文もリストに含める
+            const listItems = words.map(word => {
+                let item = `<li><strong>${word.english}</strong>: ${word.japanese}`;
+                if (word.sentence && word.sentence_ja) {
+                    item += `<br><small style="color: #555;">(例文) ${word.sentence} - ${word.sentence_ja}</small>`;
+                }
+                item += `</li>`;
+                return item;
+            }).join('');
+            openPrintWindow(`<ul class="list-container" style="list-style-type: none;">${listItems}</ul>`, '重要語句リスト');
+            pdfModal.classList.add('hidden');
+        });
+
+        document.getElementById('download-en-quiz-btn').addEventListener('click', () => {
+            const words = getSelectedWordsForPdf();
+            if (!words) return;
+            const quizItems = words.map((word, i) => `<li>${word.japanese}: _________________________</li>`).join('');
+            const answerItems = words.map((word, i) => `<li>${word.english}</li>`).join('');
+            const bodyContent = `<h2>問題用紙</h2><ol class="list-container">${quizItems}</ol><div class="answer-key"><h2>解答</h2><ol class="list-container">${answerItems}</ol></div>`;
+            openPrintWindow(bodyContent, '重要語句テスト (英語を解答)');
+            pdfModal.classList.add('hidden');
+        });
+
+        document.getElementById('download-ja-quiz-btn').addEventListener('click', () => {
+            const words = getSelectedWordsForPdf();
+            if (!words) return;
+            const quizItems = words.map(word => `<li>${word.english}: _________________________</li>`).join('');
+            const answerItems = words.map(word => `<li>${word.japanese}</li>`).join('');
+            const bodyContent = `<h2>問題用紙</h2><ol class="list-container">${quizItems}</ol><div class="answer-key"><h2>解答</h2><ol class="list-container">${answerItems}</ol></div>`;
+            openPrintWindow(bodyContent, '重要語句テスト (日本語を解答)');
+            pdfModal.classList.add('hidden');
+        });
+
+        document.getElementById('download-mixed-quiz-btn').addEventListener('click', () => {
+            const words = getSelectedWordsForPdf();
+            if (!words) return;
+            let quizItems = '';
+            let answerItems = '';
+            const shuffled = [...words].sort(() => 0.5 - Math.random());
+            shuffled.forEach(word => {
+                if (Math.random() > 0.5) {
+                    quizItems += `<li>${word.japanese}: _________________________</li>`;
+                    answerItems += `<li>${word.english}</li>`;
+                } else {
+                    quizItems += `<li>${word.english}: _________________________</li>`;
+                    answerItems += `<li>${word.japanese}</li>`;
+                }
+            });
+            const bodyContent = `<h2>問題用紙</h2><ol class="list-container">${quizItems}</ol><div class="answer-key"><h2>解答</h2><ol class="list-container">${answerItems}</ol></div>`;
+            openPrintWindow(bodyContent, '重要語句テスト (混合)');
+            pdfModal.classList.add('hidden');
+        });
+
+        // 例文を使ったPDF生成
+        document.getElementById('download-sentence-quiz-btn').addEventListener('click', async () => {
+            const words = getSelectedWordsForPdf();
+            if (!words) return;
+            
+            let quizItems = '';
+            let answerItems = '';
+
+            const wordsForQuiz = words.filter(w => w.sentence);
+             if(wordsForQuiz.length === 0) {
+                alert('選択された単語には、穴埋め問題を作成できる例文がありません。');
+                return;
+            }
+
+            for(const word of wordsForQuiz) {
+                // 例文の穴埋めロジックを改善
+                const cleanPhrase = word.english.replace(/\(.*\)|~|\?|\+/g, '').replace(/ S' \+ V'| O from -ing| O to do| A as B| A as well as B| S \+ seem\(s\) \+ to do/g, '').replace(/\.\.\. that/g, '').replace(/\[quantity\] of/g, 'of').replace(/\bone's\b/g, '\\w+\'s').trim();
+                const firstWord = cleanPhrase.split(/\s+/)[0].replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+                
+                let regex;
+                if (/[A-Z]\s+with\s+[A-Z]/.test(cleanPhrase) || /[A-Z]\s+about\s+[A-Z]/.test(cleanPhrase) || /O\s+for\s+a\s+walk/.test(word.english) || /O\s+down/.test(word.english)) {
+                     // 複雑な句動詞・イディオムの場合、最初の単語のみを対象にする
+                     regex = new RegExp(`\\b${firstWord}(s|ed|ing)?\\b`, 'gi');
+                } else if (cleanPhrase.includes(' ')){
+                    // 複数の単語からなる句
+                    regex = new RegExp(cleanPhrase.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'), 'gi');
+                } else {
+                    // 単一の単語
+                    regex = new RegExp(`\\b${firstWord}(s|es|ed|ing)?\\b`, 'gi');
+                }
+                
+                let blankedSentence = word.sentence.replace(regex, '_______________');
+                if (!blankedSentence.includes('_______________')) {
+                    // 正規表現が失敗した場合のフォールバック (文中の単語をそのまま置換)
+                    blankedSentence = word.sentence.replace(word.english, '_______________');
+                }
+
+                quizItems += `<li>${blankedSentence}<br>（ヒント: ${word.japanese}）</li>`;
+                answerItems += `<li>${word.english}</li>`;
+            }
+
+            const bodyContent = `<h2>問題用紙</h2><ol>${quizItems}</ol><div class="answer-key"><h2>解答</h2><ol class="list-container">${answerItems}</ol></div>`;
+            openPrintWindow(bodyContent, '重要語句テスト (例文穴埋め)');
+            pdfModal.classList.add('hidden');
+        });
+
+        document.getElementById('download-sentence-mixed-quiz-btn').addEventListener('click', async () => {
+            const words = getSelectedWordsForPdf();
+            if (!words) return;
+            
+            const wordsForQuiz = words.filter(w => w.sentence && w.sentence_ja);
+            if (wordsForQuiz.length === 0) {
+                alert('選択された単語には、混合問題を作成できる例文がありません。');
+                return;
+            }
+            
+            let quizItems = '';
+            let answerItems = '';
+            const shuffled = [...wordsForQuiz].sort(() => 0.5 - Math.random());
+            
+            const instructionText = '英語を答える問題は文脈に従ってヒントをもとに英語を、日本語を答える問題は英文の下線部の部分を日本語に直しなさい。';
+            const generalInstruction = `<p style="text-align: left; border: 1px solid #ccc; padding: 10px; margin-bottom: 20px;">${instructionText}</p>`;
+
+            for(const word of shuffled) {
+                const cleanPhrase = word.english.replace(/\(.*\)|~|\?|\+/g, '').replace(/ S' \+ V'| O from -ing| O to do| A as B| A as well as B| S \+ seem\(s\) \+ to do/g, '').replace(/\.\.\. that/g, '').replace(/\[quantity\] of/g, 'of').replace(/\bone's\b/g, '\\w+\'s').trim();
+                const firstWord = cleanPhrase.split(/\s+/)[0].replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+
+                let regex;
+                if (/[A-Z]\s+with\s+[A-Z]/.test(cleanPhrase) || /[A-Z]\s+about\s+[A-Z]/.test(cleanPhrase) || /O\s+for\s+a\s+walk/.test(word.english) || /O\s+down/.test(word.english)) {
+                     regex = new RegExp(`\\b${firstWord}(s|ed|ing)?\\b`, 'gi');
+                } else if (cleanPhrase.includes(' ')){
+                    regex = new RegExp(cleanPhrase.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&'), 'gi');
+                } else {
+                    regex = new RegExp(`\\b${firstWord}(s|es|ed|ing)?\\b`, 'gi');
+                }
+                
+                let replacementTarget = '_______________';
+                let sentenceMod = word.sentence.replace(regex, replacementTarget);
+                if (!sentenceMod.includes(replacementTarget)) {
+                    sentenceMod = word.sentence.replace(word.english, replacementTarget);
+                }
+
+
+                if (Math.random() > 0.5) {
+                    // 穴埋め問題
+                    quizItems += `<li>${sentenceMod}<br>（ヒント: ${word.japanese}）</li>`;
+                    answerItems += `<li>${word.english}</li>`;
+                } else {
+                    // 和訳問題
+                    replacementTarget = `<u>${word.sentence.match(regex) ? word.sentence.match(regex)[0] : word.english}</u>`;
+                    sentenceMod = word.sentence.replace(regex, replacementTarget);
+                     if (!sentenceMod.includes('<u>')) {
+                        sentenceMod = word.sentence.replace(word.english, `<u>${word.english}</u>`);
+                    }
+
+                    quizItems += `<li>${sentenceMod}<br>_________________________</li>`;
+                    answerItems += `<li>${word.japanese}</li>`;
+                }
+            }
+            
+            const bodyContent = `<h2>問題用紙</h2>${generalInstruction}<ol>${quizItems}</ol><div class="answer-key"><h2>解答</h2><ol class="list-container">${answerItems}</ol></div>`;
+            openPrintWindow(bodyContent, '重要語句テスト (例文混合)');
+            pdfModal.classList.add('hidden');
+        });
+
+
+        prevBtn.addEventListener('click', () => {
+            if (currentWordIndex > 0) {
+                currentWordIndex--;
+                updateLearningView();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentWordIndex < selectedWords.length - 1) {
+                currentWordIndex++;
+                updateLearningView();
+            }
+        });
+        
+        document.getElementById('back-to-setup-btn').addEventListener('click', () => switchSection('setup'));
+        
+        startTestBtn.addEventListener('click', showTestOptions);
+
+        document.getElementById('back-to-learning-btn').addEventListener('click', () => switchSection('learning'));
+        
+        speakBtn.addEventListener('click', () => {
+            // 'sentence' モードの時は例文を、'word' モードの時は単語を読む
+            const mode = document.querySelector('input[name="mode"]:checked').value;
+            let textToSpeak = '';
+            if (mode === 'sentence' && selectedWords[currentWordIndex].sentence) {
+                 textToSpeak = selectedWords[currentWordIndex].sentence;
+            } else {
+                 textToSpeak = englishText.innerHTML.replace(/<[^>]*>/g, ''); // HTMLタグを除去
+            }
+            speak(textToSpeak);
+        });
+        
+        recordBtn.addEventListener('click', async () => {
+            if (!recognition) {
+                 alert("音声認識機能が初期化されていないか、ブラウザでサポートされていません。");
+                return;
+            }
+
+            const isRecording = mediaRecorder && mediaRecorder.state === 'recording';
+
+            if (isRecording) {
+                if(mediaRecorder) {
+                    mediaRecorder.stop();
+                }
+                if(recognition && recognition.abort) {
+                    // 録音停止と同時に認識も停止
+                    recognition.stop(); 
+                }
+            } else {
+                try {
+                    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(micStream);
+                    
+                    mediaRecorder.onstart = () => {
+                        audioChunks = [];
+                        recordBtn.innerHTML = '<i id="mic-icon" class="fas fa-microphone mr-2 recording"></i>録音停止';
+                        recordBtn.classList.remove('btn-red');
+                        recordBtn.classList.add('bg-yellow-500', 'hover:bg-yellow-600');
+                        playRecordingBtn.disabled = true;
+                        playRecordingBtn.classList.add('btn-disabled');
+                        pronunciationFeedbackContainer.innerHTML = '';
+                         if (recognition) {
+                            recognition.start(); // 録音開始と同時に認識開始
+                        }
+                    };
+
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                        recordedAudioURL = URL.createObjectURL(audioBlob);
+                        recordingPlayer.src = recordedAudioURL;
+
+                        recordBtn.innerHTML = '<i id="mic-icon" class="fas fa-microphone mr-2"></i>録音';
+                        recordBtn.classList.add('btn-red');
+                        recordBtn.classList.remove('bg-yellow-500', 'hover:bg-yellow-600');
+                        
+                        playRecordingBtn.disabled = false;
+                        playRecordingBtn.classList.remove('btn-disabled');
+
+                        if (micStream) {
+                            micStream.getTracks().forEach(track => track.stop());
+                        }
+                    };
+                    
+                    mediaRecorder.start();
+
+                } catch (err) {
+                    console.error("Microphone access error:", err);
+                    alert("マイクへのアクセスが許可されませんでした。録音機能を使用するには、ブラウザの設定でマイクを許可してください。");
+                }
+            }
+        });
+        
+        playRecordingBtn.addEventListener('click', () => {
+            if (recordedAudioURL) {
+                recordingPlayer.play();
+            }
+        });
+
+        document.getElementById('abort-test-btn').addEventListener('click', () => switchSection('learning'));
+
+        document.getElementById('next-question-btn').addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizQuestions.length) {
+                displayQuizQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        document.getElementById('restart-btn').addEventListener('click', () => {
+            document.querySelectorAll('.word-checkbox').forEach(cb => cb.checked = false);
+            switchSection('setup');
+        });
+
+    </script>
+</body>
+</html>
